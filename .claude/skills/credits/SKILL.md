@@ -18,11 +18,24 @@ People avoid Clay's AI features because they fear a black box burning credits. Y
 
 An estimate is not a ceiling. If the workflow branches or one record can fan out into many, say that the real cost can be higher.
 
+What was learned about prices in the practice run (10 Dec 2026, one Enterprise workspace):
+
+- **Clay's own numbers disagree.** For one step ("Get a person's professional posts", 5 posts) the price list said 2.5, `clay workflows estimate-credits --node` said 12.5 and the real run cost 4.5. Use the estimate to decide whether to ask first; take the price from one test row.
+- **A miss costs no data credits.** In an email waterfall, four providers that found nothing cost actions only. A found and validated email cost 0.7 to 1.2.
+- **Searching Clay's database and writing to Audiences cost 0** (30 runs, 0 credits, 0 actions). Code steps are free too.
+- **An AI step on the company's own connected key costs 0 Clay data credits.** The key's owner pays the AI provider instead. Say which connection a step uses.
+- **A repeat lookup on the same record was free twice** (Clay reused the earlier result). Never count on it: estimate full price.
+- **A signal charges per record checked, on every run, found or not.** Job postings: 0.2 data credits and 1 action per company per check. Monthly cost = companies × runs a month × 0.2. The CLI has no cost command for signals; the signal's page in the web app shows a Cost row.
+
 ## After a run
 
 1. Per run: `clay workflows runs get <runId>` gives `dataCreditsUsed` and `actionCreditsUsed`.
 2. Per step: `clay workflows analysis aggregate --workflow <workflowId> --input '{"groupBy":["node"]}'` shows which step spent the credits. If Clay says run analysis is not enabled for the workspace, say so and report per-run cost only.
-3. `clay credits balance` again. The drop should match the runs. If it does not, say so and look for other activity before going further.
+3. `clay credits balance` again. The drop should match the runs. If it does not, say so and look for the cause before going further:
+   - runs you did not start: `clay workflows runs list <workflowId>` and `clay workflows analysis aggregate --input '{"groupBy":["workflow"]}'` (someone pressing Run test in the web app shows up here);
+   - a signal that ran (`clay signals list`, `lastRunAt`);
+   - a table in the web app, whose columns run by themselves as they are added (a 7-row practice table spent about 35 credits this way). Run analysis does not see tables;
+   - other people in a shared workspace. The Usage page in Clay's web app shows all of it. Ask them to look, and record "not ours" in the ledger with the amount.
 4. Tell them in plain words: what ran, what it cost, which step cost it, the new balance.
 5. Add a line to `logs/credit-ledger.md`.
 
@@ -41,8 +54,10 @@ Read the ledger and summarise: the total since setup, the biggest items, and the
 
 ## Limits and budgets
 
-- `clay budgets list` shows budgets you can use. The CLI cannot create one; an admin does that in Clay.
-- Clay's documentation says hard budgets and per-workflow credit limits are Enterprise features set by an admin, and that a new workflow has no spend cap by default. Do not promise a hard stop unless a budget shows in the list.
+- Budgets and usage limits are Enterprise features. Check `clay budgets list` quietly and bring budgets up only when one exists or they ask. Do not make someone on another plan feel they are missing something.
+- A budget caps data credits only, never actions, and it does not reset by itself (seen in the web app's form, 10 Dec 2026). The CLI cannot create one; an admin does that in Clay.
+- A new workflow has no spend cap by default. Do not promise a hard stop unless a budget shows in the list.
+- A signal's credit cap (`creditLimit`) can be set only when the signal is created from the CLI, and is enforced only where the workspace has audience credit limits switched on.
 - On most plans the control is behaviour: test on a few rows, check freshness before paying, read the cost, then decide. Say this honestly if they ask how to cap spending.
 - Never buy credits, enable auto top-up or change a budget. If they ask for a top-up, explain that it spends real money and that they should do it themselves in Clay.
 
@@ -54,3 +69,7 @@ Suggest these when a cost looks high:
 - Check each paid step's own date stamp so nothing is paid for twice.
 - Drop paid steps whose result nobody uses.
 - Put the cheap check first, so the expensive step runs only on records that pass it.
+- Order a waterfall cheapest provider first.
+- Before a table is built or run in the web app, check whether Audiences already holds fresh data for those records, and say so: "5 of these 7 already have a fresh profile; the table would pay for them again."
+
+State a worst case once. Do not repeat cost warnings every turn.

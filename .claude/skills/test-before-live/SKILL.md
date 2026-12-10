@@ -9,6 +9,10 @@ A test in Clay is not a sandbox. Say this to the person before the first test of
 
 > A test here spends real credits and writes real records, the same as a real run. So we test on a few rows we picked on purpose.
 
+Add, the first time: "Please don't press the Run test button in Clay's web app on this draft. It runs every record in the segment at once. I'll run the tests from here, on the rows we named." (Seen 10 Dec 2026: one press ran 10 people.)
+
+You may have heard that tests are free. A second run on the same record can cost 0 data credits, because Clay reuses a lookup it already made. The first run on a record is charged. Estimate at full price.
+
 ## 1. Write the test cases
 
 Start from the test rows in the spec (records where they already know the right answer). Add the edge cases that fit this build:
@@ -26,6 +30,8 @@ Start from the test rows in the spec (records where they already know the right 
 Three to six rows is enough. For each, write down the expected result before running. Show the list to the person and ask if any real record they care about should be added.
 
 Prefer real records they chose. If a made-up record is needed for an edge case, tell them it will be written into Audiences and will need deleting in Clay's web app afterwards, because the CLI cannot delete records.
+
+For a **signal**: point the test at a throwaway segment, never at records a real signal watches. Events from every signal of the same type show together in the segment's columns and cannot be deleted. To test a workflow that a signal starts, feed it one real event: `clay workflows runs test <workflowId> --inputs '<the event>'` (a signal trigger cannot be started with `--trigger`).
 
 ## 2. Check what is in the test dataset
 
@@ -52,6 +58,9 @@ For each row, compare what happened with what was expected:
 
 - Read the run: `clay workflows runs get <runId> --nodes`, adding `--verbose` for one run when you need to see what a step received and returned.
 - Read the record back: `clay audiences records get --entity-type <people|companies> --ids <id>`. Is the value written? Is that step's date stamp set (also when nothing was found)?
+- **After the first row, check every field the workflow wrote against what the step returned** (`runs get <runId> --nodes --verbose`), before running more rows. A wrong path writes nothing and still sets the stamp, so a paid result is lost and the record is skipped for the whole window. (This happened: a valid email was found, paid for and not saved.)
+- Look at what a refresh replaced. A lookup can return worse data than you had (a surname cut to an initial, a full name with repeats, "United States" turned into "US"). Say what changed and fix the clean-up step.
+- Results can take a few minutes to show (signal events, a segment count). Wait and read again before reporting "nothing".
 - For the repeat case: run the same record again, or re-count the segment on that stamp, and confirm it is skipped.
 
 Then get the cost from the `credits` skill.
@@ -70,5 +79,5 @@ Do not round a failure up to a pass. If a case failed, the build is not ready to
 
 ## 6. Clean up and log
 
-- List any records the test created that should not stay, with their IDs, and tell the person to delete them in Clay's web app.
+- List any records the test created that should not stay, with their IDs, and tell the person to delete them in Clay's web app. For more than two or three, build a segment that matches only those records, show them the count and the names, and have them use the segment's menu → "Delete records in segment". Warn them first: that menu item deletes the records the rule matches, not the segment, so the rule must match only what should go.
 - Add the spend to `logs/credit-ledger.md`, the test result to the spec, and anything that broke to `logs/what-broke.md`.

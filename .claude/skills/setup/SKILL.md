@@ -21,12 +21,13 @@ Run `clay whoami`.
 
 Explain in two sentences: Clay gives your agent two things, a plugin that teaches it Clay and a program called `clay` that it uses to do the work.
 
-1. Ask them to type these two commands into Claude Code, one at a time. Only they can run them:
-   - `/plugin marketplace add clay-run/agent-plugins`
-   - `/plugin install clay@clay-plugins`
-2. A newly installed plugin may not show up until Claude Code restarts. If its skills are not visible afterwards, ask them to quit Claude Code, open it again in this folder and say hello.
-3. Run Clay's own setup skill from the plugin (it installs the `clay` program, and is named `clay:cli-setup` or `clay:setup`). Follow it as written.
-4. Sign in: run `clay login`. Tell them first: "Your browser is about to open. Sign in to Clay and approve." It waits up to 5 minutes.
+1. Install the plugin yourself, from the shell. Say what you are about to do, then run:
+   - `claude plugin marketplace add clay-run/agent-plugins`
+   - `claude plugin install clay@clay-plugins`
+   (Ran 10 Dec 2026: both worked from the shell, no restart needed.) Only if that fails, ask them to type the same thing as slash commands in Claude Code: `/plugin marketplace add clay-run/agent-plugins`, then `/plugin install clay@clay-plugins`.
+2. If the plugin's skills are not visible afterwards, ask them to quit Claude Code, open it again in this folder and say hello.
+3. Run Clay's own setup skill from the plugin (it installs the `clay` program, and is named `clay:cli-setup` or `clay:setup`). Follow it as written. The plugin ships an install script that puts `clay` in `~/.local/bin` in a few seconds.
+4. Run `clay whoami`. A sign-in from an earlier install can still be stored, in which case it just works. If not, sign in: run `clay login`. Tell them first: "Your browser is about to open. Sign in to Clay and approve." It waits up to 5 minutes.
 5. Run `clay whoami` again and go back to step 1.
 
 Things that go wrong here:
@@ -34,6 +35,7 @@ Things that go wrong here:
 - "Editor access required": their Clay role is Viewer or Sales Rep. They need an admin to make them an Editor. Stop setup and say so.
 - Windows without WSL: Clay's tool does not run there. Say so plainly and point them to Clay's install guide.
 - `clay` installed but still "not found": the terminal's path is stale. Use the full path the installer printed (usually `~/.local/bin/clay`).
+- An old `clay` from Clay's earlier npm package (`@claypi/cli`) may be on the machine. It is Clay's own, just old. Use the new one.
 
 Log anything that went wrong in `logs/what-broke.md`.
 
@@ -48,12 +50,14 @@ Write the version to `context/clay-workspace.md`.
 
 ## Step 4. Who are they?
 
-Ask these one at a time, conversationally. Skip any they already answered.
+**First ask whether they already have something written**: "Do you have a doc that describes your ideal customer or your buyer personas? If so, paste it here or tell me the file name." If they do, save it untouched as `context/source-<short-name>.md`, write the first pass of `context/company.md` from it, and then ask only what the doc does not answer. With a doc this step takes a few minutes instead of fifteen.
+
+Otherwise ask these one at a time, conversationally. Skip any they already answered.
 
 1. What's your name, and what do you do?
 2. What is your company called, and what does it sell? One or two sentences is enough.
 3. Who do you sell to? (The kind of company, and the kind of person there.)
-4. Is there anyone you must never contact? (Customers, competitors, partners.)
+4. Is there anyone you must never contact? (Customers, competitors, partners.) And where does that list live: in your CRM, a spreadsheet, your head? Write the answer down. A list I cannot see is a list I cannot check, so name the companies or domains you can, and note where the rest is.
 5. How comfortable are you with Clay, and with terminals and code? There is no wrong answer; it tells me how much to explain.
 
 Write a first pass to `context/company.md`. Leave what you don't know blank; do not invent details. Change the status line to "Setup done on <date>. First pass: ask me to help you write the full company context."
@@ -65,9 +69,9 @@ Tell them the full version comes later: "When you're ready, say: help me write o
 Run `clay knowledge-hub business-context get`.
 
 - **It returns context.** Show a short summary and ask whether it is still right. Copy what's useful into `context/company.md`.
-- **`not_found` or "not available in this workspace".** Normal in some workspaces. Tell them: the kit keeps your company context in this folder, which is what I read. If your Clay app has a company context page, I'll give you text to paste in once we've written it.
+- **`not_found` or "not available in this workspace".** Normal in some workspaces, even when the web app has its own context page (Settings → AI context, seen 10 Dec 2026): the CLI could not read that page. Tell them: the kit keeps your company context in this folder, which is what I read. I'll give you text to paste into Clay's own context page once we've written it.
 
-The CLI cannot write company context. Record what happened in `context/clay-workspace.md`.
+Where Knowledge Hub is available, `clay knowledge-hub business-context propose` can open a suggestion for an admin to accept (from the CLI's help; not run). Otherwise the CLI cannot write company context. Record what happened in `context/clay-workspace.md`.
 
 ## Step 6. Which plan?
 
@@ -86,7 +90,9 @@ Explain in plain words: "Each time I pay to look something up, like an email or 
 
 ## Step 8. One read-only command
 
-Run `clay credits balance`. Tell them the two numbers in plain words: data credits (pay for data and AI) and actions (count the steps that run). Then run `clay budgets list` and say what came back; an empty list or "not enabled" is normal on most plans.
+Run `clay credits balance`. Tell them the two numbers in plain words: data credits (pay for data and AI) and actions (count the steps that run). Then run `clay budgets list` quietly. Budgets are an Enterprise feature: mention them only if the list holds one. An empty list or "not enabled" needs no comment.
+
+If other people use this workspace, say one more line: "The balance belongs to everyone in the workspace. I track what I spend for you in a ledger; if the balance drops by more than that, someone else spent it, and Clay's Usage page shows who."
 
 Write the balance, date and budgets to `context/clay-workspace.md`. Start `logs/credit-ledger.md` with one line: today's date and the starting balance.
 

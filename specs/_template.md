@@ -24,7 +24,7 @@ What starts it, then each step in order, then what it writes.
 
 ## Outputs
 
-- Fields it writes in Audiences:
+- Fields it writes in Audiences, and for each: overwrite (a paid refresh) or fill only if empty (an import):
 - Anything that leaves Clay:
 
 ## Check before you spend
@@ -32,6 +32,8 @@ What starts it, then each step in order, then what it writes.
 - Paid steps, each with its own date stamp and window (for example: email lookup → "Email enriched", 30 days):
 - New fields or stamps this build creates (also added to `context/data-fields.md`):
 - What is skipped:
+- Where each stamp is checked: the segment, and a free check inside the workflow before the paid step:
+- What fires automatically once this is live (new records with an empty stamp will join the segment):
 
 ## What might break, and what we do about it
 
@@ -41,6 +43,8 @@ What starts it, then each step in order, then what it writes.
 | Same record twice | |
 | Lookup finds nothing | |
 | Someone who must not be contacted | |
+| A customer or partner turning up in a search | |
+| The lookup returns worse data than we had | |
 
 ## Test rows
 
@@ -53,6 +57,16 @@ Three to five records with a known right answer, plus the edge cases.
 
 - Estimate per record:
 - Most to spend on the first real run:
+
+- Clay's estimate, and what one test row really cost:
+
+## Code steps
+
+A copy of every code step, so it can be put back. Clay's history does not keep them.
+
+## AI steps
+
+For each: the model, whether web search is on, and which AI connection it uses.
 
 ## Open questions
 

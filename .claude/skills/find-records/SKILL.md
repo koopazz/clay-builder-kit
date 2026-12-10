@@ -5,7 +5,7 @@ description: Find net-new companies, people, job postings or lookalikes with Cla
 
 # Find records
 
-Written 10 December 2026 for kit v1.1. Parts of it are still being proven in the dry run (step 11); those parts are marked. Clay's plugin skills (`searches`, `searches-advanced`) and `clay searches --help` are the live reference for the query grammar.
+Written 10 December 2026 and proven the same day in the practice run: three search runs (30 records in), 0 credits. Job-posting searches, job lists and lookalikes were not run; those lines are marked "from help". Clay's plugin skills (`searches`, `searches-advanced`) and `clay searches --help` are the live reference for the query grammar.
 
 The order never changes: check Audiences, write the query, show it, switch off what fires on new records, save small through a named workflow, report the cost. Clay's own order is the same: Audiences first, then Search.
 
@@ -22,9 +22,13 @@ Before searching, look at what they already hold.
 Read `context/company.md`: the ICP (industry, size, where), the personas, the buying signal, "Not a fit" and the do-not-contact rules.
 
 - Companies: `select from companies where …` with their size, location and industry.
-- A hiring signal is one company search with a job filter, for example `jobs.exists(job_still_open = true and job_title is_similar_to ("GTM Engineer") and job_description contains "Clay")`. It returns the hiring companies, not the postings.
-- People: only inside companies they have approved. Scope with `clay.filter_to_companies(...)`, cap per company with `limit N by clay_company_id`, and match titles with `job_title is_similar_to (...)`. Take personas in the order company.md gives.
+- A hiring signal is one company search with a job filter, for example `jobs.exists(job_still_open = true and job_title is_similar_to ("GTM Engineer") and job_description contains "Clay")`. It returns the hiring companies, not the postings. (From help; not run.)
+- People: only inside companies they have approved. Scope with `clay.filter_to_companies(...)`, cap per company with `limit N by clay_company_id`, and match titles with `job_title is_similar_to (...)`. Take personas in the order company.md gives. (From help. Ran instead: a people query filtered on the company's size, industry and country, and a search step scoped to one company with `company.domain = "{{company_domain}}"`.)
+- **Filter the person's own country** (`location_country in (...)`), not only the company's headquarters. A US company search returned people based in India and the UK.
+- **Exclude customers, partners and do-not-contact companies by domain, in every query.** The first search in the practice run returned the Head of Marketing at the user's own partner. If `context/company.md` does not list those domains, ask for them before the first search. Until their CRM's do-not-contact list is somewhere you can read, this list is the only protection.
+- A fuzzy title match (`is_similar_to "Head of Growth"`) pulled in an intern. Exclude junior seniorities (`not seniority in ("Intern / In Training")`; the value is spelled exactly like that) and read the titles in the preview.
 - Apply "Not a fit" in the query itself (excluded titles, excluded company types, excluded regions). What cannot be filtered goes into a check after the search; say which.
+- Search results are only as good as Clay's data: a 5,000-person company passed an "at most 2,500 employees" filter because its two size fields disagreed, and a media company was filed under software. That is why step 3 shows examples.
 - One posting per row (a job list) is a workflow step, "Find active job openings" (Clay 0.5 credits per company). Lookalikes are workflow steps too: "Find company lookalikes" / "Find people lookalikes" (Clay, 1 credit each), from a seed they name.
 - Run `clay searches query-mode reference` and `clay searches --help` before writing a query in a new session. The grammar is Clay's, not ours.
 
@@ -46,7 +50,7 @@ Ask their plan if `context/clay-workspace.md` doesn't say (the CLI does not show
 
 ## 5. Switch off what fires on new records, before anything lands
 
-New records arrive with every "<what> enriched" stamp empty. Any segment built as "stamp is empty or old" (the kit's own freshness segments) takes them in at once, and any live workflow triggered by that segment starts paying for them. Found in the dry run (10 Dec 2026): five searched people would have set off a profile lookup and an email waterfall each, with nobody asking.
+New records arrive with every "<what> enriched" stamp empty. Any segment built as "stamp is empty or old" (the kit's own freshness segments) takes them in at once, and any live workflow triggered by that segment starts paying for them. Found in the practice run (10 Dec 2026): five searched people would have set off a profile lookup and an email waterfall each, with nobody asking.
 
 So, before the first save:
 
@@ -65,23 +69,32 @@ So, before the first save:
 
 ### The route
 
-The search can live inside the workflow itself, which is the kit's way (Tanay, 10 Dec 2026): preview the query and count in the terminal (`clay searches`), then put the same query in the import workflow. Read from Clay on 10 Dec 2026; creating one from the CLI is being proven in dry-run step 11.
+The search lives inside the import workflow itself: preview the query and count in the terminal (`clay searches query-mode create`, free), then put the same query in the workflow. All three routes below ran on 10 Dec 2026.
 
-- **A. Search as the trigger ("Find leads").** Trigger type `action_source_scheduled` with `dataSource` `{"kind":"cpj_criteria","entityType":"companies"|"people","dslQuery":"<query>"}`. One run per record found. Per Clay's plugin docs it **always runs the published version**, so it cannot be tested as a draft: publishing it is the first real run. Say that before they decide.
-- **B. Search as a step ("Find companies" / "Find people").** Node type `data_source` with the same `dataSource` block, after a manual or CSV trigger. Output `$.records`, a list the next steps repeat over (company items carry clay_company_id, name, size, domain, country, industry, linkedin_url and more). `clay workflows nodes insert` does not list it; try `clay workflows nodes create <wf> --input '{"nodeType":"data_source","name":"…","dataSource":{…}}'`.
-- **C. Fallback.** Run the search in the terminal, save the results as a CSV, and import it with the CSV-trigger Data Import workflow (the `build-workflow` skill). Draft-testable.
+- **A. Search as the trigger ("Find companies" / "Find people"). The default.** `clay workflows triggers create <workflowId> --input '{"triggerType":"action_source_scheduled","dataSource":{"kind":"cpj_criteria","entityType":"companies"|"people","dslQuery":"<query>"}}'`. One run per record found. Then a free clean-up step and Write to Audiences.
+  - It **always runs the published version**, so it cannot be tested as a draft: publishing and running it is the first real run. Say that before they decide, and keep the result limit at 5 for the first run. Run it by hand with `clay workflows runs test <workflowId> --trigger <triggerId>`.
+  - In Clay's web app the trigger opens as ordinary filters with a live preview and a count, both free. Tell them they can open it and change a filter; read their change back with `clay workflows triggers get` and say what it did to the count. Their edit and your query are the same thing.
+  - **The result limit is the dose per run, of new records.** A run takes up to N records it has not found before; a second run takes the next N. So a schedule ("Run type: Scheduled" in the web app) keeps adding new matches. Do not set a schedule without a yes; manual is the default.
+  - A saved search cannot be made or attached from the CLI. The workflow is the saved search. They can also save one by hand in the web app.
+- **B. Search as a step mid-workflow.** `clay workflows nodes create <workflowId> --input '{"nodeType":"data_source","name":"…","dataSource":{…}}'`. Its query can use a value from an earlier step (`inputSchema` maps it, the query uses `"{{company_domain}}"`). Output `$.records`, a list the next steps repeat over. Use it to find people at a company another step or a signal handed you. It can be draft-tested. 1 action per run, 0 data credits.
+- **C. Fallback.** Run the search in the terminal, save the results as a CSV, and import it with the CSV-trigger Data Import workflow (the `build-workflow` skill).
 
-Decided in dry run step 11 (10 Dec 2026): **A is the default.** Built from the CLI, it opens in Clay's web app as normal filters with a free live preview and count; the person can edit it there and you see the edit straight away (`clay workflows triggers get`). Each run takes up to the result limit of records it has not found before, so a re-run or a schedule adds only new ones. Searches and Write to Audiences cost 0 credits. A saved search cannot be made or attached from the CLI; the person can save one by hand in the web app.
-After the first run, read every Write to Audiences mapping back: Clay adds its own "search writeback defaults" on first configuration, set to overwrite, and on a people branch they can copy the person's location onto the company. Remove them and set everything to fill-empty. For people, filter the person's own `location_country`, not only the company's HQ, and exclude customers and partners by domain.
+### What bites, and what to do
+
+- **Clay adds its own field mappings.** The first time a Write to Audiences step is set up after a search, Clay adds "search writeback defaults" that overwrite. They did not show when the step was read back straight after building; they showed after the first run. On the people branch they copied the person's city and country onto the company. So: after the first run, read every Write to Audiences mapping again, remove what you did not put there, set everything to fill-empty, and check a company record's country against its headquarters.
+- **Match companies on Clay's company ID or domain.** A person's search result can have no company ID (the value came back as `\N`), and the company write then fails and the person is not saved. The clean-up step passes the ID only when it is a positive whole number, and passes the domain (`matched_experience.company.domain`) as the second key.
+- **Duplicates.** Clay stored one person's LinkedIn URL in a different form than the search returned, and the next run created that person twice. After every run compare "new records" with the result limit; more than expected means duplicates. Clay stores LinkedIn URLs without "www.".
+- Some companies were already in Audiences, uncounted, left by older searches. They were matched, not duplicated; say "N were already here" rather than "N new".
 
 Follow `build-workflow` for the rest: describe every step, test on the top row or two, show the summary, run the rest on a yes.
 
 ## 7. Tell the cost, before and after
 
-Use the `credits` skill. The credit cost of a search is not confirmed (Clay's estimate for its own agent is 4 to 12 credits to build and run one), so:
+Use the `credits` skill. In the practice run a search inside a workflow, and writing its results to Audiences, cost 0 data credits and 0 actions across 30 runs (one Enterprise workspace; a search step mid-workflow cost 1 action). Still read the balance before and after:
 
-- Before: the balance, the search-limit use, and "the credit cost of a search isn't known yet; I'll read the balance after".
-- Lookalikes and job lists have listed prices; multiply by the number of seeds or companies.
+- Before: the balance, the search-limit use, and "this was free when tested; I'll confirm with the balance after".
+- Lookalikes and job lists have listed prices (from help, not run); multiply by the number of seeds or companies.
+- The real cost of an import is what fires afterwards (step 5).
 - After: what it really cost, which step, the new balance, a line in `logs/credit-ledger.md`.
 
 ## Never

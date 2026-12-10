@@ -33,6 +33,15 @@ These are the ground to cover, not a script. Word them for this person and this 
   - It works on 5 records. What happens at 10,000, and what would that cost?
 - **Done.** How will we know it worked? Ask for three to five records where they already know the right answer. These become the test rows.
 
+Things you decide yourself and write down, instead of asking (each was asked in the practice run and the answer was "obviously"):
+
+- A paid refresh overwrites the old value. An import fills empty fields only.
+- The format of a field (rule 8): pick it from what most records already hold.
+- An email lookup is a waterfall, cheapest provider first, with a validity check. A provider that finds nothing costs no data credits.
+- A webhook-fed table rebuilt as a workflow keeps a webhook start.
+
+For a **signal**, the ground is: what change to watch for (and which words must appear), how often, which segment it watches (small, with customers and partners excluded), and the credit cap, which you ask **before** creating it because the cap can only be set at creation from the CLI.
+
 For anything that spends credits, also settle: which separate paid lookups it makes, a freshness window for each (default 30 days; emails go stale faster than HQ addresses), and the most they are willing to spend on the first real run. Each lookup gets its own date stamp named "<what> enriched" (see `context/data-fields.md`); say which stamps already exist and which the build will create.
 
 ## If they want to skip
