@@ -1,0 +1,105 @@
+---
+name: build-workflow
+description: Build a Clay workflow as a draft, test it on a few named rows, report the cost, and go live small only on the person's yes. Use after the five-questions spec is agreed, when asked to change, test or publish an existing workflow, and whenever they want to import a list or CSV into Audiences (imports are always a named "Data Import" workflow, for traceability).
+---
+
+# Build a workflow
+
+The order never changes: spec, draft, test small, show the draft and the cost, go live small on a yes, log it.
+
+Clay's plugin has its own detailed workflow skills, and `clay workflows --help` is the live reference. Use them for the exact commands and node settings. This skill is the order of work and the rules around it.
+
+## 1. Before you build
+
+- There must be a spec in `specs/` (see the `five-questions` skill). If there is none and they declined the questions, write the spec yourself with your decisions in it.
+- Read `context/clay-workspace.md`: their "ask me first" number and anything listed as not available on their plan.
+- Read `context/data-fields.md` and compare it with `clay audiences fields list` (rule 8). Find the date stamp for each paid step in the spec. If one doesn't exist yet, create it (date field, named "<what> enriched"), give it a description in Clay, and add it to the doc and the build log. Say what you created.
+- Run `clay credits balance` and tell them the starting balance.
+- Run `clay budgets list` before creating a workflow. One budget: use it. Several: ask which one. Empty, or "not enabled": create the workflow without a budget and don't make an issue of it.
+
+## 2. Build the draft
+
+Build the smallest workflow that does the job in the spec. The usual shape for anything that spends credits:
+
+1. **What starts it.** While building and testing, a segment of records or a manual start. Segment and webhook triggers need a paid Clay plan.
+2. **Check before you spend.** Each paid step runs only on records whose **own** stamp is empty or older than its window. The simplest way is a segment on that stamp (date field: `Empty` OR `NotWithinLast` N `day`), named for what it describes, such as "Email not enriched in 30 days". Use a real date field; date filters do not work on text.
+3. **The paid step.** One paid purchase per workflow if you can: a segment can check only one stamp cleanly, and each extra paid step multiplies the cost. If they want several purchases (say email for people and firmographics for companies), recommend one small workflow each, sharing nothing but the naming. Putting several in one workflow needs a date check inside the workflow for each step; that is not yet proven, so test it before relying on it.
+4. **Write back.** Save the results to the Audiences record, and stamp that step's date field with the current time from the machine (`date -u`), **even when the lookup found nothing**. Writing to Audiences and plain code steps were free when tested.
+
+Rules while building:
+
+- Name the workflow so they will recognise it in Clay. Put the date in the description.
+- **Hard rule: describe every step.** Give every node, the trigger included, a `description` of one or two short lines in plain words: what it does for the record, then its cost ("Costs 0.5 credits") or "Free". Example: "Tries 7 email providers, cheapest first, until one finds an email that passes a validity check. At most 3.2 credits." No field IDs, node types or jargon. Set it when you create the node (or with `clay workflows nodes update <workflowId> <nodeId> --input '{"description":"..."}'`), and read them all back with `clay workflows graph get <workflowId> --mode full` before you show the draft. A missing description is a build error.
+- **Label the stages.** Clay workflows have no sticky notes. Instead, group the steps of each stage with `clay workflows groups create <workflowId> --node-ids <ids> --name "<n>. <what this stage does> (<cost>)"`, so the canvas reads like a table of contents. Triggers can't be grouped.
+- For AI steps, use a current model. Older model names are rejected in workflows; `clay-auto` was accepted when tested. Say which model you chose.
+- Keep email sending out of a first workflow. If the spec needs a sequence, build and test everything else first.
+- **Free clean-up step before every write** (rule 8 in CLAUDE.md): put each decision field (country, domain, LinkedIn URL, email, employee count as a number) into its one format, using the format in `context/data-fields.md`. Call it a "free clean-up step" when you talk to them. Test it with `clay workflows code test` on messy inputs first.
+- **Read paths from a real run.** Before trusting a mapping from a waterfall or action output, check the path in one test run's step output (`clay workflows runs get <runId> --nodes --verbose`). A waterfall's value is at `$.result.output`, not `$.output` as its schema suggests.
+- After building, run `clay workflows graph validate <workflowId>` and fix what it reports.
+- Nothing is published at this point. Say so.
+
+## 3. Show the draft before testing
+
+Give the plain summary: what starts it, each step in order, what each step costs or that it is free, and what gets written where. If it helps, show the picture from `clay workflows diagram <workflowId>`.
+
+Ask: "Does this match what you wanted?" Fix it before testing if not.
+
+## 4. Test small
+
+Use the `test-before-live` skill. In short: named rows only, never `--all`, warn before anything that spends or writes.
+
+## 5. Report the cost
+
+Use the `credits` skill. After the test, give them:
+
+- credits and actions per run
+- which step spent them
+- the new balance
+- the estimate for a full run: cost per record × the number of records in the segment (get the count with `clay audiences records search-count`)
+
+Say clearly that an estimate is not a ceiling: a workflow that branches or fans out can cost more.
+
+## 6. Go live small
+
+Only if they ask for it, and only after they have confirmed the summary.
+
+1. Check for attached email sequences. Publishing can launch a draft sequence. If there is one, tell them before they decide.
+2. Agree the first live batch: a small segment or a handful of records, not the whole audience. A live version can be run on a few members of a segment with `clay workflows runs test <workflowId> --audience-segment <segmentId> --limit <n> --live` (up to 10).
+3. Say exactly what publishing will do: which trigger becomes active, on which segment, about how many records, at about what cost.
+4. Wait for a clear yes to publishing. Then `clay workflows publish <workflowId> --name "v<n> - <what changed>" --notes "<what changed and why>"`, update the first line of the workflow description to "v<n>, <date>: <what changed>", and log the version in `logs/build-log.md`.
+5. Watch the first runs with `clay workflows runs list <workflowId>` and `clay workflows runs get <runId> --wait`. Report what happened and what it cost.
+6. Check one record in Audiences: the value is written and that step's date stamp is set.
+7. Run one record a second time, or check the segment count again. A record that was just enriched should now be skipped. If it is not, stop and fix the stamp check before going any bigger.
+
+If they want to widen it afterwards, give a fresh estimate first.
+
+## 7. Log it
+
+- `logs/build-log.md`: what was built, the workflow ID and link, draft or live, the version if published.
+- `logs/credit-ledger.md`: one line per run or batch that spent credits.
+- The spec: update the status and the Clay IDs.
+- `context/clay-workspace.md`: any new segments or fields.
+- `logs/what-broke.md`: anything that failed, including Clay refusing something because of the plan.
+
+Finish with the plain summary again, now including what the test showed, and one suggested next step.
+
+## Imports: always a named workflow
+
+When they want a list in Audiences (a CSV, a pasted list, search results), the import is a small workflow, not a direct write. It is the only way the import leaves a trace they can find later: that is traceability, a paper trail for your data: being able to answer "where did this record come from, and when?" months from now.
+
+1. Name it `Data Import <date> - <what>`, for example `Data Import 10 Dec 2026 - Test Records`. Keep it after it runs: its runs are the import's history.
+2. Start: a CSV upload trigger with their file linked. Read back the headers it found.
+   Before the first row runs: list the automatic triggers (`clay workflows triggers list --scope live`). A live workflow on a "stamp is empty" segment will pay to enrich every imported record. Recommend pausing all of its triggers during the import, on their yes, and say what turning it back on will cost (see the `find-records` skill, step 5).
+3. If the list has companies: a Write to Audiences step for the company first, matched on domain.
+4. Then a Write to Audiences step for the person, matched on email or LinkedIn URL, linked to the company from step 3 (`associations|accountId` = that step's `entityId`).
+5. Every field is written only if empty (`write_if_empty`). An import never overwrites what a record already has.
+6. Check the estimate (`clay workflows estimate-credits`), show the summary, run the top row or two first (`--limit`), read them back, then run the rest on their yes.
+7. Afterwards: counts before and after (merged versus created), and offer a segment of "Workflows contains this import" so they can see exactly what came in.
+
+Tell them two things: a CSV trigger counts as live as soon as it exists, but it only runs when asked; and running the file again starts every row again.
+
+## Changing a workflow later
+
+- Edits stay in the draft until published again. Runs already in flight keep the version they started with.
+- Clay keeps snapshots of a workflow's history (`clay workflows snapshots`). Before a risky change, say that the previous version can be restored.
+- Re-test changed steps on named rows before publishing again.
