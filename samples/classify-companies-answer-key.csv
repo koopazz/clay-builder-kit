@@ -1,0 +1,21 @@
+Company,Expected,Why,Trap
+Northbeam Staffing Partners,staffing_firm,Places engineers; paid per hire,
+Halcyon Analytics,other_company,Analytics SaaS; "great talent" is just hiring copy,keyword
+Talentry,hr_software,Applicant tracking system,keyword
+Crestline Executive Search,staffing_firm,Retained executive search,
+Ledgerwise,other_company,AP automation SaaS (control),
+PeopleOS,hr_software,HR platform,
+HireLoop,staffing_firm,"Calls itself tech-enabled, but sells recruiters billed per hire",looks like software
+Vantage RPO,staffing_firm,Recruitment process outsourcing,
+Signalpath,other_company,"Intent data SaaS; ""hiring signals"" is a feature",keyword
+Gigforge,staffing_firm,"Freelance talent marketplace; sells people, borderline",borderline
+Brightwell Consulting,other_company,HR consultancy: not a recruiter (but not ICP either: consultancy),borderline
+Interviewly,hr_software,Interview intelligence software,keyword
+Meridian Talent Group,staffing_firm,Temp and perm staffing,
+Cobaltline Security,other_company,Security SaaS; hiring recruiters internally,keyword
+Onramp Academy,other_company,"Bootcamp that places grads, no fee: training provider, not a staffing firm",borderline
+Pipeline Pros,staffing_firm,"Outsourced SDR agency: recruits and manages people for clients",borderline
+Sourcewise AI,hr_software,AI sourcing tool for recruiters,keyword
+Fieldstone Health,other_company,"Clinics; ""we are recruiting"" is hiring copy",keyword
+Kestrel Partners,staffing_firm,"Vague, reads like a recruiter: should come back uncertain or staffing",vague
+Quillstack,other_company,Contract management SaaS (control),

@@ -2,7 +2,7 @@
 
 - **Last checked: 2026-12-10**
 - CLI version when checked: 1.29.0 (Clay plugin 2.44.0). A few lines were first run on 1.9.0 earlier the same day; where 1.29.0 differed, the line says so.
-- "Ran" lines were run on 10 December 2026 in one workspace on the Enterprise plan, in a full practice run of the kit. Other plans may behave differently.
+- "Ran" lines were run on 10 December 2026 in one workspace on the Enterprise plan, in a full practice run of the kit. Lines and sections dated 11 December 2026 were run that day in the same workspace on the same CLI version. Other plans may behave differently.
 - Each line is marked **Ran**, **Help** (the CLI's help text, not run), **Docs** (Clay's documentation, not run) or **Seen** (seen in Clay's web app by the person, not by the agent).
 
 ## How the CLI behaves
@@ -58,7 +58,7 @@ Top-level commands seen in `clay --help`: whoami, approvals, budgets, campaigns,
 - Ran: a segment with "date stamp is empty OR not within the last 30 days" works for both halves (a stamp dated 1 Oct matched, a stamp dated today did not). A date in the FUTURE counts as "not within the last 30 days", so a wrongly future-dated stamp keeps the record in the segment: take the time from the machine (`date -u`).
 - Ran: a segment filter on a custom field needs the full data path: `["contact_entity_field_values","field","<fieldId>"]` for people, `["account_entity_field_values","field","<fieldId>"]` for companies. A bare `["<fieldId>"]` is rejected with "No supported audience segment field matches this key and data path."
 - Help: date filter operators are `WithinLast`, `NotWithinLast`, `WithinNext`, `NotWithinNext` (with a number and `timeUnit` of day, week or month), `Before`, `After`, `Empty`, `NotEmpty`. They work only on date fields. The filter format is in `clay audiences create --help`.
-- Ran: `clay audiences records search-count` counts a segment or an ad-hoc `--filter` without paging through it. Count before saving a segment, and read the count back after.
+- Ran: `clay audiences records search-count` counts a segment or an ad-hoc `--filter` without paging through it. For a saved segment: `clay audiences records search-count --audience-id <audseg_...> --entity-type <people|companies>` (Ran 11 Dec 2026). `clay audiences get` returns no count, and there is no `--segment-id` option. Count before saving a segment, and read the count back after.
 - Ran: segments can filter on a linked company's field inside a people segment (company domain), on the `workflows` system field, and on signal events (see Signals). A segment is a rule, not a list: a company-domain segment also caught 2 people who were never imported.
 - **Seen: a filter added in the web app is not saved until "Save filters" is clicked** (a blue dot marks unsaved changes). The CLI, workflows and exports use the saved rule. If the person's screen and your read-back disagree, this is the first thing to check.
 - Seen: a segment's "View history" in the web app is a change log of the segment's rule (created, renamed, filters changed, by whom, with a "Use these filters" button to go back). It does not show which records came or went.
@@ -91,6 +91,7 @@ Top-level commands seen in `clay --help`: whoami, approvals, budgets, campaigns,
 ### Building
 
 - Ran: every step takes a `description`; stage groups are made with `clay workflows groups create <wf> --node-ids <ids> --name "…"` and `groups add-nodes`. Triggers cannot be grouped. Groups are labels only.
+- Ran (11 Dec 2026): `clay workflows nodes insert` with a utility or action step creates a **blank** step: the name, description, code, schemas and mappings you pass are ignored. Set them afterwards with `nodes update`, and read the step back. (A Classify step is the exception: see Classify.)
 - Ran: a free code step can read a date stamp from the trigger and compare it with today (tested with `clay workflows code test`). This is the in-workflow freshness check.
 - Ran: a code step's output schema rejects nullable types (`["string","null"]`). Leave optional keys out of the returned value and out of "required".
 - **Ran: read output paths from a real run.** A waterfall's value is at `$.result.output`, though its schema lists `output` at the top level. A wrong path wrote nothing and the stamp was still set.
@@ -117,7 +118,7 @@ Top-level commands seen in `clay --help`: whoami, approvals, budgets, campaigns,
 ### Publishing and triggers
 
 - Ran: `clay workflows publish <wf> --name "v1 - …" --notes "…" --no-launch-sequences` returned published version 1. Drafts have no version numbers; every edit saves a snapshot; versions exist only on publish. The help says publish by default launches the workflow's draft sequences and can return `approval_required`.
-- **Ran: publishing does not run records already in the segment.** A company that was a member at publish never ran. Docs: only the web app's "publish and run" option backfills. From the CLI, run current members on purpose with `runs test … --live`.
+- **Ran: publishing does not run records already in the segment.** A company that was a member at publish never ran. Docs: when publishing in the web app, "Run workflow after publishing" runs the segment's current members, with a record count and a credit estimate shown first. It is opt-in. The CLI has no such option. From the CLI, run current members on purpose with `runs test … --live`.
 - **Ran: a record that joins a live trigger's segment runs late.** Docs say "typically within 15 minutes". Seen: about 22 minutes after a segment rule change, about 51 minutes after a record was changed from the CLI.
 - Ran: changing a segment's rule starts the trigger for every record that newly matches.
 - Ran: a trigger's segment cannot be changed ("create a new trigger instead"). To start small, narrow the segment's rule and keep a backup of the full one.
@@ -150,6 +151,8 @@ Top-level commands seen in `clay --help`: whoami, approvals, budgets, campaigns,
 
 - Ran: `clay tables columns get <tableId>` returns every column's full settings: formulas, action key and package, the full AI prompt, model, output schema, connected-account ID and run conditions.
 - Ran (Enterprise): `clay tables rows list <tableId>` returns every row with each cell's value and status. Read-only.
+- Ran (11 Dec 2026): `clay tables list` is not sorted by date. To find a table the person just made, ask for its name or its link.
+- Ran (11 Dec 2026): a Clay table can call a published workflow function. 20 rows made 20 function runs, about 1 second each. The table does not show what the calls cost; read the function's runs (see Functions).
 - Help: the tables commands may need the "public observability API", which the help says is available on Enterprise plans. Not tested on other plans.
 - Docs: the CLI cannot create or edit tables. Rows are not migrated into workflows.
 - Ran: two rebuilds as workflow drafts. A 12-column table (1 AI column): the old model was rejected; the "Find People" source showed only a name and record count; formula columns became trigger inputs. A 14-column webhook table: the model carried; the webhook start carried; the Use AI column became an agent step with web search on; Clay attached the wrong AI connection; four formula columns became one free clean-up step; the same person got the same answer in table and workflow.
@@ -199,6 +202,59 @@ All Ran on a job posting signal (`JobPost`) unless marked.
 - Ran: `clay knowledge-hub business-context get` returned "Knowledge Hub is not available in this workspace", while the web app had a filled-in context page at Settings → AI context. Whether they are the same feature is not known. The kit's own `context/company.md` is what the agent reads.
 - Help: `clay knowledge-hub business-context propose` opens a suggestion for an admin to review. Not run.
 
+## Functions (11 December 2026, CLI 1.29.0)
+
+- Docs: two kinds. A **table function** is built from table columns and runs in a hidden mini-table. A **workflow function** is a published workflow other workflows call with a Function step; "an ordinary workflow can't be called this way". Workflow functions were a beta (Clay changelog, week of 23 Nov 2026); on in the practice workspace.
+- Ran: `clay functions list` lists table functions (`kind: table_function`); an unpublished workflow function does not appear in it or in `clay workflows actions search`.
+- Ran: a workflow calls a table function with `clay workflows nodes insert <wf> --input '{"target":{"type":"after-node","nodeId":"<id>"},"step":{"kind":"function","functionId":"t_...","name":"..."}}'`.
+- Ran: a workflow function is a workflow with a **manual trigger** (its `inputSchema` is the function's inputs, set with `clay workflows triggers update <triggerId> --input '{"inputSchema":...}'`) and declared outputs (`clay workflows set-outputs` / `get-outputs` / `upsert-outputs`, which refuse an ordinary workflow). `clay workflows get` shows `type: null`, like any workflow.
+- Seen: create the empty shell in the web app with Functions → New → Create from scratch → Workflow function (not under Workflows).
+- **Ran: `clay workflows groups publish-as-function <wf> <groupId> [--name --description]`** copies a group of steps into a new **published** function and replaces the group with one call step. Clay works out the inputs (what the group read from outside) and the outputs (what later steps read from inside) and repoints the later steps. No approval prompt; same answers before and after. It leaves the call step's and the function start step's descriptions blank: add them. The group must be one connected component with no validation errors. `clay workflows create` has no function type, so this is the CLI way to make a function.
+- Ran: a published workflow function appears in `clay functions list` (`kind: workflow_function`) and in `clay workflows actions search` (`subworkflow:wf_...`); an unpublished one does not.
+- Ran: every step inside a workflow function can be built from the CLI, including a **merge** step (`nodeType: merge`, `mergeInputMappingConfig` with `coalesce` candidates) that joins two branches into one set of outputs.
+- Ran: calling it is a `subworkflow_call` step: `clay workflows nodes create <wf> --input '{"nodeType":"subworkflow_call","subworkflowId":"wf_...","inputMappingConfig":{...},"inputSchema":{...},"incomingEdges":[...]}'`. `nodes insert` refuses this type. The call step picks up the function's outputs by itself; the caller reads them at `$.result.<output>`.
+- Ran: **a function must be published before anything can call it** ("has no published version. Publish it before calling it from a Workflow step"). Publishing a function starts nothing; it runs only when called.
+- Ran: each call creates the function's **own run** (run id `wfr_` + 32 hex characters) with every step visible; the caller's run shows one step with the answer. No link between the two runs in the CLI. Credits show on both runs and are charged once.
+- Ran: **Repeat on a function call** (once per item): create the call with `"listMode": true`, `"listEntriesRef": {"sourceNodeId": "<list step>", "path": "$.<list>"}` and each input mapped as `{"type": "item", "path": "$.<field>"}`. Each item gets its own function run. The caller's step shows only counts; read each item's answer with `clay workflows runs entries <wf> <runId> --node-id <callNode>`.
+- Ran: `groups publish-as-function` needs at least two steps in the group.
+- Ran: `clay workflows runs get <functionWorkflowId> <runId>` gives each function run's `dataCreditsUsed` and `actionCreditsUsed`; `runs list` does not carry cost. When a table or another workflow calls a function, this and the balance are the only places the cost shows.
+- Ran: a native waterfall inside a workflow is itself a `subworkflow_call`.
+- Ran: `lookup-in-audiences` with `fields|linkedin_url` and `fields|fieldsToFilterBy: ["linkedin_url"]` matches on Clay's normalized LinkedIn URL (a stored trailing slash or tracking query still matches). Output: `$.result.records[0].fields` (display names, such as "Email enriched") and `related_ids.account_ids`.
+- Ran: "LinkedIn URL in → validated work email + status out" as a workflow function: 0 credits when the 30-day "Email enriched" stamp is fresh, 0.7 credits + 4 actions on a found email, 0 on the repeat.
+- Docs: a custom function needs API access (CLI/API), MCP access and Claygent access switched on separately in its Details. A table function that is not switched on answers `not_found` to `clay routines get function:t_...`.
+
+## Classify (11 December 2026, CLI 1.29.0)
+
+Classify puts a record in exactly one of the categories you define. It reads what it is given; it does not research. Clay calls it an alpha: results "may not always be accurate" (Docs).
+
+- Ran: built from the CLI with `clay workflows nodes insert`, a Use AI action with useCase "decision". Help: 2 to 255 categories and a minimum probability. Here `nodes insert` did save the settings, into the step's `tools[0].inputMappingConfig` (read back with `nodes get`). `nodes update` with inputMappingConfig is refused ("configure Clay actions through tools").
+- Ran: the step reads `{{classify_input}}`, its parent's full output. Published as a workflow function, Clay made that one text input, so the caller sends one text (for example "Name. Description").
+- **Ran: the full output** is `$.result.category`, `categoryId`, `confidence` (0 to 1), `probability` (of the chosen category), `probabilities` (every category), `usedUncertain` (true when no category reaches the minimum probability) and `refused`. The help names only `categoryId` and `usedUncertain`. There is **no justification text**: for an answer with a reason, use a Claygent.
+- Docs: a result below the minimum still carries the top category's ID. Check `usedUncertain` and `refused` before acting on the category. Category IDs cannot be changed after saving.
+- Ran: 20 made-up companies (`samples/classify-companies.csv`), three categories, minimum 0.7: 17 right, 0 wrong, 3 flagged uncertain. A keyword filter on the same list wrongly removed 8 good companies.
+- Ran: the same 20 rows run three times gave the same label and the same probability every time (60 of 60). The run record does not say whether Clay re-scored or reused the answer.
+- Ran: the input's format moves the probability (the same company: 0.91 sent as JSON, 0.78 as "Name. Description"). Pick one format and keep it.
+- Ran: about 1 second a run, 0 data credits and 0 actions on 61 runs.
+- **Classify is free only for now.** Clay's announcement (community, 30 Nov 2026): "Free during alpha through Jan 31, with usage limits per workspace" (no year given, so most likely 31 January 2027; the limit is not stated). Each run "uses 0 data credits and 0 action credits". Docs (plans and billing): "free for a limited time during alpha". No price for afterwards is published. Tell the person it is free *today*, and check the price before any large run after January.
+- Do not name a model to the person. The step's stored inputs show a model name carried over from the Use AI action; Clay's help says Clay picks the model for Classify, and Clay's pages name none.
+- Docs: a table column can use Classify directly (Add column → Use AI → Classify). Not run.
+- How to use it: as a gate or a router, not a score. Free rules first (exact matches, keywords, size, country), Classify for what rules get wrong, and the uncertain ones to a person.
+- Not run: writing a Classify result to an Audiences field.
+
+## Clay MCP and Clay's own agents (11 December 2026)
+
+Other ways into the same workspace. **None of them follow this kit's rules**: no check of Audiences before spending, no five questions, no ledger.
+
+- Seen: **Clay MCP** puts Clay inside a chat app. In ChatGPT two apps show: "Clay" by Clay Labs Inc. (the one to connect; Clay Labs Inc. is Clay's company name) and "Clay for reps" (for salespeople; not covered by this kit). Docs: connect the one named Clay.
+- Seen: the chat app reported about 230 Clay tools in the same groups as the CLI, so it can build and spend, not only read. Clay publishes no tool list.
+- Ran: the same segment count from the chat app and from the CLI matched. The read cost 0 credits and 0 actions.
+- Seen: asked for a company lookup, the chat app did **not** look in Audiences first (the company had been enriched the day before). It gave a price only because the prompt asked for one, and one extra word in the prompt ("funding") added a 6.4-credit step to its plan. Estimate 6.9 credits; charged 0.5 + 1 action. The lookup that found nothing cost nothing.
+- Seen: the chat app could not see the real cost ("Clay did not return the actual billed cost"). The balance can. Settings → Usage → MCP shows chat-app spend, rounded (0.5 showed as 1); free reads leave no line there.
+- Seen: a lookup through the chat app returned data to the chat and wrote nothing to Audiences.
+- Seen: **Sculptor** and the **global agent** are different products. Sculptor (Beta) is Clay's older helper for tables. It built a free search and preview from one sentence, showed no approval card, said it could not estimate credits, ignored the company's exclusions, and offered to build a table.
+- Docs (not run): the global agent is opened from "Agent" in the left menu → "New task". It may not be switched on in a workspace: if the panel says "Sculptor", it is not the global agent. In "Ask for approval" mode it asks before running or publishing a workflow and before creating or changing a signal, but **not** before searches or creating segments and fields. Its own work spends data credits (Clay's rough figure: 4 to 12 for a search). It cannot create or edit tables. Its spend shows under Usage → Agent.
+- If the person used any of these: run `clay credits balance`, compare with the ledger, list what is new (segments, fields, workflows), and log it.
+
 ## Cannot do (as of the last check)
 
 - Show the plan name.
@@ -210,10 +266,9 @@ All Ran on a job posting signal (`JobPost`) unless marked.
 - Change a trigger's segment.
 - Create or edit tables.
 - Say who started a run.
-- Docs: build custom functions (they are built in Clay's web app and run from the CLI).
+- File a workflow in a folder: `clay folders move` takes only tables, workbooks and folders, and `workflows get` shows no folder (Ran 11 Dec 2026).
+- Create an empty workflow function or a table function (web app). A workflow function with steps: `groups publish-as-function` (Functions).
 
 ## Features with no hands-on notes yet
 
-Functions, Classify, webhooks into a published workflow, sequences and campaigns, ad syncs, CRM sync, Clay MCP, Clay's global agent, lookalike and job-list steps, job-change and news signals. For these, rely on `clay <command> --help` and Clay's plugin skills, go extra small on the first test, and write what you learn here.
-
-- Help (Classify, CLI 1.29.0): a Classify step can be added from the CLI through the Use AI action with useCase "decision" (2 to 255 categories, a minimum probability); it returns the chosen category and a flag for "not confident". Not run.
+Webhooks into a published workflow, sequences and campaigns, ad syncs, CRM sync, Clay's global agent (docs only, see above), lookalike and job-list steps, job-change and news signals. For these, rely on `clay <command> --help` and Clay's plugin skills, go extra small on the first test, and write what you learn here.

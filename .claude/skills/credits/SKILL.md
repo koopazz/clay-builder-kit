@@ -35,9 +35,19 @@ What was learned about prices in the practice run (10 Dec 2026, one Enterprise w
    - runs you did not start: `clay workflows runs list <workflowId>` and `clay workflows analysis aggregate --input '{"groupBy":["workflow"]}'` (someone pressing Run test in the web app shows up here);
    - a signal that ran (`clay signals list`, `lastRunAt`);
    - a table in the web app, whose columns run by themselves as they are added (a 7-row practice table spent about 35 credits this way). Run analysis does not see tables;
+   - someone using Clay from a chat app (Clay MCP) or Clay's own agent. Neither follows this kit's rules or writes to this ledger. The Usage page has an MCP tab and an Agent tab; the MCP tab rounded 0.5 credits up to 1 (Seen 11 Dec 2026), so trust the balance;
    - other people in a shared workspace. The Usage page in Clay's web app shows all of it. Ask them to look, and record "not ours" in the ledger with the amount.
 4. Tell them in plain words: what ran, what it cost, which step cost it, the new balance.
 5. Add a line to `logs/credit-ledger.md`.
+
+## When a function is called
+
+A workflow function can be called by another workflow or by a Clay table. The caller does not show what the call cost: a workflow's run shows one step, and a table cell shows nothing. (Ran 11 Dec 2026, Clay CLI 1.29.0.)
+
+- Each call makes the function's **own run**. Read the cost there: `clay workflows runs list <functionWorkflowId>`, then `clay workflows runs get <functionWorkflowId> <runId>` for `dataCreditsUsed` and `actionCreditsUsed`. `runs list` does not carry the cost.
+- Read the balance before and after as well. The balance is the truth.
+- Credits can show on both the caller's run and the function's run. They are charged once. Write one ledger line, not two.
+- When a table calls the function, the run analysis commands do not see the table. Report from the function's runs and the balance, and tell the person the table itself will not show the cost.
 
 ## The ledger
 

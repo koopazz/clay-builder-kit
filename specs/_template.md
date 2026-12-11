@@ -27,11 +27,21 @@ What starts it, then each step in order, then what it writes.
 - Fields it writes in Audiences, and for each: overwrite (a paid refresh) or fill only if empty (an import):
 - Anything that leaves Clay:
 
+## If this is a workflow function
+
+Leave this out for an ordinary workflow.
+
+- Inputs (what a caller hands it):
+- Outputs (what it hands back):
+- Statuses it can return, each in plain words:
+- Workflows that call it:
+
 ## Check before you spend
 
 - Paid steps, each with its own date stamp and window (for example: email lookup → "Email enriched", 30 days):
 - New fields or stamps this build creates (also added to `context/data-fields.md`):
 - What is skipped:
+- Paid steps done by calling a workflow function instead (which function; it does its own stamp check and write-back):
 - Where each stamp is checked: the segment, and a free check inside the workflow before the paid step:
 - What fires automatically once this is live (new records with an empty stamp will join the segment):
 

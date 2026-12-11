@@ -16,6 +16,7 @@ Nothing gets built until you understand what is being built. You ask; they answe
 5. **Open questions are allowed.** "Not sure yet" is a fine answer. Record it as open and say what you will assume meanwhile.
 6. **Offer choices when they are stuck.** Give two or three options in plain words with your recommendation, so a non-technical person can pick.
 7. **Use what you know.** Read `context/company.md` and `context/clay-workspace.md` first. Don't ask what those already answer; confirm it in passing instead ("I'll use your Tier 1 segment for this, right?").
+8. **Check whether it is already built.** Look in `specs/` and `context/clay-workspace.md` for a workflow function, or steps in another workflow, that already do part of this job (an email lookup is the usual one). If there is one, plan to call it or to turn those steps into one function both workflows call, and say so in the plan (the `build-workflow` skill, "Reuse: workflow functions").
 
 ## What the questions must cover
 

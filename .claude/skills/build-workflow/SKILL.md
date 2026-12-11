@@ -1,6 +1,6 @@
 ---
 name: build-workflow
-description: Build a Clay workflow as a draft, test it on a few named rows, report the cost, and go live small only on the person's yes. Use after the five-questions spec is agreed, when asked to change, test or publish an existing workflow, and whenever they want to import a list or CSV into Audiences (imports are always a named "Data Import" workflow, for traceability).
+description: Build a Clay workflow as a draft, test it on a few named rows, report the cost, and go live small only on the person's yes. Use after the five-questions spec is agreed, when asked to change, test or publish an existing workflow, whenever they want to import a list or CSV into Audiences (imports are always a named "Data Import" workflow, for traceability), and when the same steps are needed in two workflows (build them once as a workflow function).
 ---
 
 # Build a workflow
@@ -36,6 +36,7 @@ Rules while building:
 - For AI steps, use a current model. Retired model names are rejected in workflows; `clay-auto` was accepted when tested. Say which model you chose.
 - **For AI steps, read which connection Clay attached.** Clay fills in an AI connection by itself when the step is created, and it picked a teammate's personal key in the practice run. Read `authAccountId` with `clay workflows nodes get`, tell the person, and set the connection named in `context/clay-workspace.md` (`clay workflows nodes update <wf> <node> --input '{"authAccountId":"..."}'`). The CLI shows only the ID, so ask them to confirm the name in the web app once and write it down.
 - **A new AI agent step searches the web by default** (`agentInternetSearchEnabled: true`). If the job is to read text you hand it, switch that off.
+- **The same paid steps in a second workflow?** Don't build them twice: see "Reuse: workflow functions" below.
 - **A saved Claygent is shared.** Attach an existing one with its `claygentId` rather than writing the same prompt twice. Editing it changes every workflow that uses it at once, with no publish (CLAUDE.md rule 3): list those workflows and get a yes first.
 - **Keep a copy of every code step in the spec.** Clay's snapshots do not hold code-step code, waterfall settings or stage groups, so restoring a snapshot may not bring them back.
 - A code step's output cannot be "text or nothing": leave a missing value out of what the step returns, and out of its required list.
@@ -75,7 +76,7 @@ Only if they ask for it, and only after they have confirmed the summary.
 2. Agree the first live batch: a small segment or a handful of records, not the whole audience. A trigger's segment cannot be swapped later, so to start small, narrow the segment's own rule for now: save the full rule to `logs/segment-backups/<segmentId>-<date>.json` first, and restore it on their yes.
 3. Say exactly what publishing will do, including what it will **not** do:
    - which trigger becomes active, on which segment, about how many records, at about what cost;
-   - **records already in the segment do not run when you publish.** Only the web app's "publish and run" option does that. From here, run them on purpose, a few named records at a time: `clay workflows runs test <workflowId> --audience-segment <segmentId> --record-ids <ids> --live` (or `--limit <n>`, up to 10), with the cost said first;
+   - **records already in the segment do not run when you publish from here.** Clay's docs say the web app's publish screen offers "Run workflow after publishing", which runs the segment's current members and shows a record count and a credit estimate first (Docs, not run). It is off unless someone picks it. If they publish in the web app themselves, tell them what that option does before they tick it. From here, run them on purpose, a few named records at a time: `clay workflows runs test <workflowId> --audience-segment <segmentId> --record-ids <ids> --live` (or `--limit <n>`, up to 10), with the cost said first;
    - **a record that joins later does not run at once.** Clay says "typically within 15 minutes"; in the practice run it took 22 minutes after a rule change and 51 minutes after a record was changed from the CLI. Say "up to an hour", and check `clay workflows runs list` before calling it broken;
    - changing the segment's rule starts a run for every record that newly matches. Say the count and cost before any rule change on a live trigger's segment.
 4. Wait for a clear yes to publishing. Then `clay workflows publish <workflowId> --name "v<n> - <what changed>" --notes "<what changed and why>"`, update the first line of the workflow description to "v<n>, <date>: <what changed>", and log the version in `logs/build-log.md`.
@@ -114,6 +115,28 @@ When they want a list in Audiences (a CSV, a pasted list, search results), the i
 8. After the first run, read each Write to Audiences step's field mapping back again. Downstream of a search, Clay adds its own mappings the first time the step is set up, set to overwrite (the `find-records` skill, step 6).
 
 Tell them two things: a CSV trigger counts as live as soon as it exists, but it only runs when asked; and running the file again starts every row again.
+
+## Reuse: workflow functions
+
+A workflow function is a workflow that other workflows can call: it takes inputs, does its steps, and hands back outputs. Say it that way. An ordinary workflow cannot be called by another one. The rule behind it is "don't repeat yourself": a paid lookup that lives in one place is fixed once, priced once and guarded by one stamp check. (Ran 11 Dec 2026 on one Enterprise workspace; workflow functions were a beta. The exact commands are in the `clay-reference` notes under "Functions".)
+
+1. **When to propose one.** Before adding paid steps to a workflow, look at the other workflows in `specs/` and `context/clay-workspace.md`. If the same paid steps are already in one (an email lookup is the usual case), or a function already does the job, say so and propose one function that both call. It is their decision: copying the steps is fine for a dog house. Write the choice in the spec.
+2. **Write the contract in the spec first:** the inputs, the outputs, and every status it can return, each in plain words (for example `found`, `found_on_record`, `not_found`, `invalid_linkedin_url`, `not_in_audiences`). A function always answers with a status, including when it did nothing.
+3. **The function does its own stamp check and its own write-back.** Inside it: the free clean-up of the input, the Audiences lookup, the free check of that lookup's own date stamp, the paid step only if needed, then the write to the record and the stamp, even when nothing was found. A caller never repeats these. If the input is not a record in Audiences, return a status and spend nothing: the stamp needs a record to live on, or every call pays again. Where two branches meet, a merge step gives one set of outputs.
+4. **Making it: build it, test it, then pull it out.** (Ran 11 Dec 2026.)
+   - Build and test the steps inside an ordinary workflow first. Then group them (`clay workflows groups create <wf> --node-ids <ids> --name "<what it does>"`) and run `clay workflows groups publish-as-function <wf> <groupId> --name "..." --description "..."`. In one command Clay copies the steps into a new function, **already published**, and puts one call step in their place. It works out the inputs (what the group read from outside) and the outputs (what later steps read from inside) and repoints the later steps. The group must be connected and have no validation errors.
+   - Because it publishes at once, it needs their yes first (rule 3). It did not ask for approval when run, but the help says it may answer `approval_required`.
+   - Afterwards: read both graphs back (`clay workflows graph get --mode full` on the function and on the workflow), check the function's inputs and outputs (`clay workflows get-outputs`), add the descriptions Clay leaves blank (the new call step, the function's start step), and run the workflow again on the same named input. The answer must match the run before.
+   - The source workflow's draft changed. If it is live, its live version still has the old steps until you publish it again, with their yes.
+   - For an empty function: the web app, Functions → New → Create from scratch → Workflow function (not under Workflows). `clay workflows create` has no function type.
+5. **Test it on named inputs before any real workflow depends on it** (the `test-before-live` skill): one that should cost nothing, one bad input, one paid, then the paid one again. The repeat must be free. If it is not, fix the stamp check or the write-back before going further.
+6. **It must be published before a workflow can call it.** Clay refuses the call until then. Rule 3 still applies in full: their yes to that specific publish, `--name "v<n> - <what changed>"` and `--notes`. Tell them publishing a function starts nothing; it runs only when something calls it.
+7. **Calling it.** Add the call step to the other workflow as a draft and give it a description like any step, with the cost of the steps inside ("Free if the email was checked in the last 30 days, otherwise up to 3.2 credits"). Calling adds no cost of its own.
+8. **Reading runs.** Each call makes the function's **own run**, with every step in it. The caller's run shows one step with only the answer, and nothing links the two but the time. To see what happened or what it cost, read the function's runs (`clay workflows runs list <functionWorkflowId>`), not the caller's. Credits show on both runs and are charged once: check the balance, and write one ledger line (the `credits` skill, "When a function is called"). The same holds when a Clay table calls the function (Ran 11 Dec 2026: 20 rows, 20 function runs).
+9. **Editing a function later.** Edits stay in its draft until it is published again. Whether the workflows that call it then pick up the new version by themselves has not been tested, so before that publish list the callers, say all of them may change, and afterwards run one caller on a named row to see.
+10. **Log it.** The function, its ID, its contract and which workflows call it go in `context/clay-workspace.md`, the spec and `logs/build-log.md`, so the next build finds it.
+
+Table functions (Clay's older kind, built from table columns in the web app) can be called from a workflow too, but you cannot build one from here.
 
 ## Changing a workflow later
 

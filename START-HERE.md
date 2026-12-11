@@ -1,6 +1,6 @@
 # Start here
 
-Clay Builder Kit, version 1.1 (10 December 2026).
+Clay Builder Kit, version 1.2 (11 December 2026).
 
 This folder is your Clay builder. It is a set of instructions for Claude Code. You say what you want in plain sentences, and your agent builds it in Clay, tests it, and tells you what it cost.
 

@@ -23,6 +23,17 @@ Read `notes.md` before building something of a kind you have not built in this s
 
 Never present a **Help** or **Docs** line to the person as something that was tested.
 
+## Before saying "Clay can't do that"
+
+The notes and one help page are not the whole picture. Twice in the practice run the agent said the CLI could not do something it could. Before you say it:
+
+1. List what already exists: `clay functions list`, `clay workflows actions search "<name>"`.
+2. Read the help of every sub-command of the area, not only the obvious one. For workflows that includes `clay workflows groups --help`.
+3. Search Clay's plugin skills for the feature's name.
+4. Read Clay's docs for the feature and, when it touches workflows, https://university.clay.com/docs/workflows too.
+
+Then say what you found and where you looked. If it has to be done in the web app, find the exact place in Clay's docs before sending the person there.
+
 ## The refresh routine
 
 Offer this when the "Last checked" date is more than 30 days old, or when they ask. It spends no credits. Do it only on a yes.
