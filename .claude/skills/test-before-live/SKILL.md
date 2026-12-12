@@ -80,4 +80,5 @@ Do not round a failure up to a pass. If a case failed, the build is not ready to
 ## 6. Clean up and log
 
 - List any records the test created that should not stay, with their IDs, and tell the person to delete them in Clay's web app. For more than two or three, build a segment that matches only those records, show them the count and the names, and have them use the segment's menu → "Delete records in segment". Warn them first: that menu item deletes the records the rule matches, not the segment, so the rule must match only what should go.
+- Records the test created that will stay need a home segment like any others; the ones waiting to be deleted sit in "Unattributed" until they are gone. Run the check in the `record-homes` skill (rule 9).
 - Add the spend to `logs/credit-ledger.md`, the test result to the spec, and anything that broke to `logs/what-broke.md`.

@@ -1,0 +1,37 @@
+# Which files belong to the kit, and how an update treats each one.
+# Read by update.sh. One line per path: <how> <path>. A path ending in / is a folder.
+#
+#   replace  The kit owns it. An update replaces it (the old copy is backed up first).
+#   merge    The kit ships it and the agent also writes in it. Never replaced:
+#            the new copy is put beside the backups and the agent merges by hand.
+#   seed     The person's own file. Created only if it does not exist. Never changed.
+#
+# Anything not listed here is never touched.
+
+replace CLAUDE.md
+replace README.md
+replace START-HERE.md
+replace CHANGELOG.md
+replace UPDATING.md
+replace specs/_template.md
+replace samples/
+replace .claude/skills/build-workflow/
+replace .claude/skills/clay-reference/SKILL.md
+replace .claude/skills/credits/
+replace .claude/skills/find-records/
+replace .claude/skills/five-questions/
+replace .claude/skills/rebuild-table/
+replace .claude/skills/record-homes/
+replace .claude/skills/setup/
+replace .claude/skills/test-before-live/
+replace .claude/skills/update-kit/
+
+merge .claude/skills/clay-reference/notes.md
+
+seed context/company.md
+seed context/clay-workspace.md
+seed context/data-fields.md
+seed context/preferences.md
+seed logs/build-log.md
+seed logs/credit-ledger.md
+seed logs/what-broke.md

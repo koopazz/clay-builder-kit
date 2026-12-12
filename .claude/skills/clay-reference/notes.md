@@ -64,6 +64,7 @@ Top-level commands seen in `clay --help`: whoami, approvals, budgets, campaigns,
 - Seen: a segment's "View history" in the web app is a change log of the segment's rule (created, renamed, filters changed, by whom, with a "Use these filters" button to go back). It does not show which records came or went.
 - Seen: a segment's menu in the web app has "Archive records in segment" and "Delete records in segment". These act on the RECORDS the rule matches, not on the segment. It is the only bulk delete. Not run; whether archive can be undone is unknown.
 - Ran: deleting a segment removes no records.
+- Not run (written 12 Dec 2026): the "Unattributed people" and "Unattributed companies" catch-all segments of rule 9. Docs (Clay's plugin, `audiences/filters.md`, read 12 Dec 2026): a filter cannot refer to another segment, and `--audience-id` cannot be combined with `--filter`; a group joins its items with And or Or, so "in any of these segments" is one count of the segments' rules joined with Or; an ad-hoc search accepts more filter shapes than a saved segment does. Unknown until tried: which "is not" operators the segment editor saves, and whether "is not X" matches a record where the field is blank. Read `clay audiences create --help`, try it on a few records, and replace this line with what happened.
 
 ### Records
 

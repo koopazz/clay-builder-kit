@@ -1,6 +1,6 @@
 # Start here
 
-Clay Builder Kit, version 1.2 (11 December 2026).
+Clay Builder Kit, version 1.3 (12 December 2026).
 
 This folder is your Clay builder. It is a set of instructions for Claude Code. You say what you want in plain sentences, and your agent builds it in Clay, tests it, and tells you what it cost.
 
@@ -24,6 +24,7 @@ Your agent takes it from there. The first time, it will:
 - ask who you are and what your company sells
 - ask which Clay plan you are on
 - look at the fields you already have in Audiences (it creates nothing yet)
+- make two lists called "Unattributed", one for people and one for companies, so that no record in your Clay sits outside every list (free, and only on your yes)
 - read your credit balance, so you see it work without spending anything
 
 Setup spends no credits. It takes about 10 minutes from nothing.
@@ -50,6 +51,7 @@ Setup spends no credits. It takes about 10 minutes from nothing.
 5. Show you the draft and the cost.
 6. Go live small, and only on your yes.
 7. Write down what it built, what it cost and what went wrong.
+8. Keep every person and every company on at least one named list (a segment). What it can't place goes on a list called "Unattributed", never nowhere.
 
 ## Where to look
 
@@ -58,6 +60,7 @@ Setup spends no credits. It takes about 10 minutes from nothing.
 - `logs/build-log.md`: everything that was built.
 - `specs/`: the plan behind each build.
 - `samples/`: the sample list for your first import.
+- `context/preferences.md`: how you like your agent to work. Tell it a preference and it writes it here.
 
 You can open and edit any of these files. They are plain text.
 
@@ -66,6 +69,10 @@ You can open and edit any of these files. They are plain text.
 - You don't need to click around Clay to build things. Ask your agent. Open Clay to look at what it built, and tell your agent if you change something there.
 - Publishing a workflow does not run it on everyone straight away. Records already waiting are run on purpose, a few at a time, and new ones can take up to an hour to be picked up.
 - If other people use your Clay workspace, the credit balance is everyone's. `logs/credit-ledger.md` is what your agent spent for you.
+
+## Getting a new version of the kit
+
+Don't unzip a new copy over this folder: that would wipe your company context, logs and specs. Download it, leave it in Downloads, and say to your agent: **"Update the kit. The new version is in my Downloads folder."** It replaces only the kit's own instructions and keeps everything of yours. More in `UPDATING.md`.
 
 ## If something goes wrong
 

@@ -2,6 +2,46 @@
 
 What changed in each version of the Clay Builder Kit. Newest first.
 
+## 1.3 (12 December 2026): every record has a home, and safe updates
+
+A new rule: every person and every company in Audiences belongs to at least one segment, always. Before this, nothing in the kit stopped a record from sitting outside every segment, where nobody sees it.
+
+Not yet proven: this version was written without a practice run. How Clay's filter handles "matches none of these" (negation, blank values, referring to another segment) is marked "not run" in the notes, and the agent reads the CLI's help before the first use.
+
+Also new: a safe way to update the kit. Before this, an agent asked to "get the latest version" could copy a fresh kit over the folder and wipe the person's company context, logs and specs.
+
+Updating
+
+- New skill `update-kit`, with a script (`update.sh`) and a list of the kit's own files (`kit-files.txt`). An update replaces only the kit's files, shows its plan first, backs up every replaced file to `.kit-backups/`, deletes nothing, and refuses to replace anything in `context/`, `logs/` or `specs/` (the blank spec template aside). The script was tested on a copy of 1.2 with made-up work in it: every file of the person's came through unchanged.
+- `notes.md` is never replaced: the agent merges the kit's new notes into it and keeps every line learned in the person's workspace.
+- New sections or columns in a template are added to the person's own file, by adding only, on their yes.
+- `CLAUDE.md`: a new section "Updating the kit, and what is theirs". Unzipping over the folder, re-downloading it, and `git pull` / `reset` / `checkout` / `stash` / `clean` are never used to update.
+- New file `context/preferences.md`: the person's preferences live here, not in `CLAUDE.md`, so an update cannot lose them. The agent reads it at the start of every session.
+- New file `UPDATING.md` for the human, including the sentence to say to an agent on 1.2 or older, which does not know these rules yet.
+
+Rules (`CLAUDE.md`)
+
+- New rule 9, "Every record has a home". A home is a segment a record stays in (an import's segment, a tier, "Customers"). A work queue such as "Email not enriched in 30 days" is not a home, because records leave it. Two catch-all segments, "Unattributed people" and "Unattributed companies", hold whatever no home matches.
+- The check is three free counts per record type: the total must equal the number of records matching any home or the catch-all.
+- Start of every session: the agent runs the check, and says nothing when it passes.
+- An import's "Workflows contains this import" segment is now required, not offered.
+- Before archiving a segment, changing a home segment's rule or deleting a field a segment filters on, the agent counts the records that would lose their only home and says so.
+- A catch-all never has a trigger, a signal or a sync on it, and is never archived.
+
+Skills
+
+- New skill `record-homes`: the three kinds of segment, the catch-alls, the check, when to run it, and how to empty "Unattributed" without guessing.
+- `setup`: new step 8 creates the two catch-all segments on a yes and runs the first check. The balance check is now step 9 and the wrap-up step 10.
+- `build-workflow`, `find-records`: the import segment is required; the catch-alls are updated and the check is run after every import or search save.
+- `test-before-live`: records a test created need a home too.
+- `clay-reference/notes.md`: a "not run" line for the catch-all segments.
+
+Files
+
+- `context/clay-workspace.md`: the Segments table has a Kind column (home, work queue, catch-all), and a new section "Every record has a home" holds the catch-all IDs and the numbers of each check.
+- `specs/_template.md`: a line for the home segment of any records a build creates.
+- `START-HERE.md`: the setup list and "What your agent will always do" mention it.
+
 ## 1.2 (11 December 2026): workflow functions, Classify, and Clay's other doors
 
 The practice run was finished on 11 December 2026 in the same workspace (Enterprise plan, Clay CLI 1.29.0): a workflow function built, published and called; a Classify step built and run as a gate; Clay MCP tried from a chat app; Clay's own agents looked at.

@@ -65,7 +65,7 @@ So, before the first save:
 - **The first save is small: about 10 companies.** People come after, and only inside the companies they approved.
 - Save only through a named workflow, `Data Import <date> - <what>` (for example `Data Import 10 Dec 2026 - Hiring GTM Engineers`), that writes with Write to Audiences steps matched on domain, LinkedIn URL or email, fill-empty only. Keep it after it runs. Never `clay audiences records write` for search results.
 - Records already in Audiences must be matched, not created twice. Count before and after, and say how many were new and how many merged.
-- Afterwards, offer a segment of "Workflows contains this import", so they can see exactly what came in.
+- Afterwards, create a segment of "Workflows contains this import" (one for companies, one for people if both were saved). It is the saved records' home (rule 9), and it shows exactly what came in. Then update the "Unattributed" segments and run the check in the `record-homes` skill.
 
 ### The route
 
@@ -109,5 +109,5 @@ Use the `credits` skill. In the practice run a search inside a workflow, and wri
 
 - The spec in `specs/`: the query, the count, the slice size, what was excluded and why.
 - `logs/build-log.md`: the import workflow, its ID and what it saved.
-- `context/clay-workspace.md`: the plan's search limit if you learned it, and the new segment.
+- `context/clay-workspace.md`: the plan's search limit if you learned it, the new segment and its kind (home), and the numbers from the `record-homes` check.
 - `.claude/skills/clay-reference/notes.md`: anything Clay did differently from this skill.

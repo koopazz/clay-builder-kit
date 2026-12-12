@@ -47,4 +47,4 @@ Offer this when the "Last checked" date is more than 30 days old, or when they a
 7. On their yes, update `notes.md`: change the "Last checked" date and CLI version, edit the lines that changed, and mark each new line **Help** or **Docs**. Leave **Ran** lines alone unless the CLI now clearly contradicts them; in that case keep the line, and add what you saw and the date.
 8. Add an entry to `logs/build-log.md`: "Refreshed Clay notes", with the list of changes.
 
-You update `notes.md` only. Do not rewrite `CLAUDE.md` or the other skills on your own. If a change in Clay means a rule or a skill should change, tell the person what you would change and why, and let them decide. New versions of the kit also come from the course.
+You update `notes.md` only. Do not rewrite `CLAUDE.md` or the other skills on your own. If a change in Clay means a rule or a skill should change, tell the person what you would change and why, and let them decide. New versions of the kit also come from the course, and are installed only with the `update-kit` skill, which keeps the lines you added to `notes.md`.
