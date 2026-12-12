@@ -27,7 +27,7 @@ A work queue does not count because the moment the record is stamped it leaves, 
 
 There is exactly one per record type, named **"Unattributed people"** and **"Unattributed companies"** (if the person prefers another name, use theirs and write it in `context/clay-workspace.md`).
 
-- Their rule is "matches none of the home segments": the opposite of every home rule, joined with AND. Read `clay audiences create --help` for the operators the filter has. If a filter can refer to membership of another segment, use that; if not, build it from the same fields the home rules use. Watch blanks: "is not X" may or may not match a record where the field is empty, so read a few records back.
+- Their rule is "matches none of the home segments": the opposite of every home rule, joined with AND. Clay has no "is not in segment X" filter: a filter looks at fields, never at another segment (Docs: Clay's plugin, `audiences/filters.md`, read 12 Dec 2026). So build the rule from the same fields the home rules use, with the opposite operators, and save only shapes the segment editor supports (Clay's `frontend-ast-filters.md`). Watch blanks: "is not X" may or may not match a record where the field is empty, so read a few records back.
 - With no home segments yet, the rule matches everyone. That is correct: nothing has been placed yet.
 - Give each a description in Clay: "Records that belong to no other segment. Kept by the Clay Builder Kit. Do not attach a workflow or a signal to this."
 - **Never put a trigger, a signal or a sync on a catch-all.** Its rule changes every time a home segment changes, and a rule change starts a run for every record that newly matches.
@@ -38,7 +38,7 @@ There is exactly one per record type, named **"Unattributed people"** and **"Una
 Run it for people, then for companies. It is three counts (`clay audiences records search-count`):
 
 1. Everything: the total number of records.
-2. Placed: records matching any home rule OR the catch-all rule, as one ad-hoc `--filter`.
+2. Placed: one ad-hoc count. Read each home segment's saved rule and the catch-all's (`clay audiences get`), put them as the items of one group joined with OR, and count that with `--filter`. No "not" is needed for this.
 3. The catch-all by itself.
 
 - **Total equals placed:** every record has a home. Say nothing, unless the catch-all count changed since last time.
