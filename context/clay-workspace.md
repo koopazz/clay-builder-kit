@@ -43,7 +43,19 @@ Anything that runs without being asked: live workflows with automatic triggers, 
 
 ## Segments
 
-| Name | ID | People or companies | The rule in plain words | Count when made |
+Kind is one of: **home** (says what a record is or where it came from; a record stays in it), **work queue** (records leave when the work is done, such as "Email not enriched in 30 days"), or **catch-all** (the two "Unattributed" segments).
+
+| Name | ID | People or companies | Kind | The rule in plain words | Count when made |
+|---|---|---|---|---|---|
+
+## Every record has a home
+
+Every person and every company must be in at least one home or catch-all segment (rule 9). Total must equal placed.
+
+- Catch-all for people (name and ID):
+- Catch-all for companies (name and ID):
+
+| Date checked | People or companies | Total | Placed (any home or the catch-all) | In the catch-all |
 |---|---|---|---|---|
 
 ## Fields

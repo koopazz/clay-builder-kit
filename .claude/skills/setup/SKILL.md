@@ -88,7 +88,20 @@ Explain in plain words: "Each time I pay to look something up, like an email or 
 3. If any existing date field looks like a freshness stamp ("Last enriched", "Enriched at", "Checked on"), ask what it stamps. If it matches one paid lookup, note it in the stamp table and reuse it later; if it is one stamp for everything, say it can't tell which data is fresh and that you'll make one stamp per lookup instead.
 4. Tell them in one line how many custom fields they have, and that from now on you'll create fields for them: "If you ever make one yourself in Clay, that's fine, I'll spot it next session and ask what it's for."
 
-## Step 8. One read-only command
+## Step 8. Give every record a home
+
+Explain in plain words: "One rule I keep: every person and every company in your Clay is on at least one named list, which Clay calls a segment, so you can always say why a record is there. Anything I can't place goes on a list called Unattributed. I'd like to create those two lists now, one for people and one for companies. It is free and changes none of your records."
+
+On their yes, follow the `record-homes` skill:
+
+1. List the segments that already exist (`clay audiences list`). For each, work out from its rule whether it is a home (says what a record is or where it came from) or a work queue (records leave when work is done). If you can't tell, ask. Write them in the Segments table in `context/clay-workspace.md` with their kind.
+2. Create "Unattributed people" and "Unattributed companies", each matching every record that no home segment matches, with a description in Clay.
+3. Run the check for people and for companies, and write the numbers in `context/clay-workspace.md`.
+4. Tell them the two counts in one line: "1,240 of your people and 310 of your companies are not on any list yet. That is normal at the start. We can sort them into real lists whenever you like." Do not sort them now unless they ask.
+
+If they say no, write that down with the date in `context/clay-workspace.md`, say in one sentence that records can then sit where nobody sees them, and ask again before the first import.
+
+## Step 9. One read-only command
 
 Run `clay credits balance`. Tell them the two numbers in plain words: data credits (pay for data and AI) and actions (count the steps that run). Then run `clay budgets list` quietly. Budgets are an Enterprise feature: mention them only if the list holds one. An empty list or "not enabled" needs no comment.
 
@@ -98,11 +111,11 @@ Write the balance, date and budgets to `context/clay-workspace.md`. Start `logs/
 
 Ask: "Is there a number of credits you never want a single run to pass without me asking you first? If you're not sure, I'll use 10." Write it down.
 
-## Step 9. Wrap up
+## Step 10. Wrap up
 
 Add a "Setup" entry to `logs/build-log.md`. Then tell them, briefly:
 
 - You're connected to <workspace>, and I know the basics about <company>.
-- I've mapped your fields in `context/data-fields.md`. Nothing was spent: your balance is still <balance>.
+- I've mapped your fields in `context/data-fields.md`, and every record now has a home: <n> people and <n> companies are in "Unattributed" for now. Nothing was spent: your balance is still <balance>.
 - Before I build anything, I'll ask you about five questions. You can skip them, but I'll tell you why you shouldn't.
 - A good next step: "Help me write our company context."

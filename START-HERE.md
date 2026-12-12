@@ -1,6 +1,6 @@
 # Start here
 
-Clay Builder Kit, version 1.2 (11 December 2026).
+Clay Builder Kit, version 1.3 (12 December 2026).
 
 This folder is your Clay builder. It is a set of instructions for Claude Code. You say what you want in plain sentences, and your agent builds it in Clay, tests it, and tells you what it cost.
 
@@ -24,6 +24,7 @@ Your agent takes it from there. The first time, it will:
 - ask who you are and what your company sells
 - ask which Clay plan you are on
 - look at the fields you already have in Audiences (it creates nothing yet)
+- make two lists called "Unattributed", one for people and one for companies, so that no record in your Clay sits outside every list (free, and only on your yes)
 - read your credit balance, so you see it work without spending anything
 
 Setup spends no credits. It takes about 10 minutes from nothing.
@@ -50,6 +51,7 @@ Setup spends no credits. It takes about 10 minutes from nothing.
 5. Show you the draft and the cost.
 6. Go live small, and only on your yes.
 7. Write down what it built, what it cost and what went wrong.
+8. Keep every person and every company on at least one named list (a segment). What it can't place goes on a list called "Unattributed", never nowhere.
 
 ## Where to look
 

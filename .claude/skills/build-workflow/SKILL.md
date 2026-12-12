@@ -95,7 +95,8 @@ Once a workflow with a "stamp is empty" segment is live, **every new record in A
 - `logs/build-log.md`: what was built, the workflow ID and link, draft or live, the version if published.
 - `logs/credit-ledger.md`: one line per run or batch that spent credits.
 - The spec: update the status and the Clay IDs.
-- `context/clay-workspace.md`: any new segments or fields.
+- `context/clay-workspace.md`: any new segments (with their kind: home, work queue or catch-all) or fields.
+- If the build created records or a segment: run the check in the `record-homes` skill. Every record must still be in at least one segment (rule 9).
 - `logs/what-broke.md`: anything that failed, including Clay refusing something because of the plan.
 
 Finish with the plain summary again, now including what the test showed, and one suggested next step.
@@ -111,7 +112,7 @@ When they want a list in Audiences (a CSV, a pasted list, search results), the i
 4. Then a Write to Audiences step for the person, matched on email or LinkedIn URL, linked to the company from step 3 (`associations|accountId` = that step's `entityId`).
 5. Every field is written only if empty (`write_if_empty`). An import never overwrites what a record already has.
 6. Check the estimate (`clay workflows estimate-credits`), show the summary, run the top row or two first (`--limit`), read them back, then run the rest on their yes.
-7. Afterwards: counts before and after (merged versus created), and create a segment of "Workflows contains this import" (name it after the import, such as "My First Import") so they can see exactly what came in. If more records were created than you expected, look for duplicates before running anything else.
+7. Afterwards: counts before and after (merged versus created), and create a segment of "Workflows contains this import" (name it after the import, such as "My First Import"). This is required: it is the imported records' home (rule 9), and it lets them see exactly what came in. If the import wrote companies as well as people, make one for each. Then update the two "Unattributed" segments and run the check in the `record-homes` skill. If more records were created than you expected, look for duplicates before running anything else.
 8. After the first run, read each Write to Audiences step's field mapping back again. Downstream of a search, Clay adds its own mappings the first time the step is set up, set to overwrite (the `find-records` skill, step 6).
 
 Tell them two things: a CSV trigger counts as live as soon as it exists, but it only runs when asked; and running the file again starts every row again.

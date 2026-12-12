@@ -1,6 +1,6 @@
 # Clay Builder Kit
 
-Version 1.2 (11 December 2026). A Claude Code project that builds in Clay for you: you say what you want in plain sentences, and your agent builds it through Clay's command-line tool, tests it on a few rows, and tells you what it cost.
+Version 1.3 (12 December 2026). A Claude Code project that builds in Clay for you: you say what you want in plain sentences, and your agent builds it through Clay's command-line tool, tests it on a few rows, and tells you what it cost.
 
 **New here? Open [START-HERE.md](START-HERE.md).**
 

@@ -25,6 +25,7 @@ What starts it, then each step in order, then what it writes.
 ## Outputs
 
 - Fields it writes in Audiences, and for each: overwrite (a paid refresh) or fill only if empty (an import):
+- If it creates new records (people or companies, including a company made while saving a person): the home segment they will belong to (rule 9):
 - Anything that leaves Clay:
 
 ## If this is a workflow function
