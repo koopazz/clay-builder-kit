@@ -60,6 +60,7 @@ Setup spends no credits. It takes about 10 minutes from nothing.
 - `logs/build-log.md`: everything that was built.
 - `specs/`: the plan behind each build.
 - `samples/`: the sample list for your first import.
+- `context/preferences.md`: how you like your agent to work. Tell it a preference and it writes it here.
 
 You can open and edit any of these files. They are plain text.
 
@@ -68,6 +69,10 @@ You can open and edit any of these files. They are plain text.
 - You don't need to click around Clay to build things. Ask your agent. Open Clay to look at what it built, and tell your agent if you change something there.
 - Publishing a workflow does not run it on everyone straight away. Records already waiting are run on purpose, a few at a time, and new ones can take up to an hour to be picked up.
 - If other people use your Clay workspace, the credit balance is everyone's. `logs/credit-ledger.md` is what your agent spent for you.
+
+## Getting a new version of the kit
+
+Don't unzip a new copy over this folder: that would wipe your company context, logs and specs. Download it, leave it in Downloads, and say to your agent: **"Update the kit. The new version is in my Downloads folder."** It replaces only the kit's own instructions and keeps everything of yours. More in `UPDATING.md`.
 
 ## If something goes wrong
 

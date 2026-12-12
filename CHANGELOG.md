@@ -2,11 +2,22 @@
 
 What changed in each version of the Clay Builder Kit. Newest first.
 
-## 1.3 (12 December 2026): every record has a home
+## 1.3 (12 December 2026): every record has a home, and safe updates
 
 A new rule: every person and every company in Audiences belongs to at least one segment, always. Before this, nothing in the kit stopped a record from sitting outside every segment, where nobody sees it.
 
 Not yet proven: this version was written without a practice run. How Clay's filter handles "matches none of these" (negation, blank values, referring to another segment) is marked "not run" in the notes, and the agent reads the CLI's help before the first use.
+
+Also new: a safe way to update the kit. Before this, an agent asked to "get the latest version" could copy a fresh kit over the folder and wipe the person's company context, logs and specs.
+
+Updating
+
+- New skill `update-kit`, with a script (`update.sh`) and a list of the kit's own files (`kit-files.txt`). An update replaces only the kit's files, shows its plan first, backs up every replaced file to `.kit-backups/`, deletes nothing, and refuses to replace anything in `context/`, `logs/` or `specs/` (the blank spec template aside). The script was tested on a copy of 1.2 with made-up work in it: every file of the person's came through unchanged.
+- `notes.md` is never replaced: the agent merges the kit's new notes into it and keeps every line learned in the person's workspace.
+- New sections or columns in a template are added to the person's own file, by adding only, on their yes.
+- `CLAUDE.md`: a new section "Updating the kit, and what is theirs". Unzipping over the folder, re-downloading it, and `git pull` / `reset` / `checkout` / `stash` / `clean` are never used to update.
+- New file `context/preferences.md`: the person's preferences live here, not in `CLAUDE.md`, so an update cannot lose them. The agent reads it at the start of every session.
+- New file `UPDATING.md` for the human, including the sentence to say to an agent on 1.2 or older, which does not know these rules yet.
 
 Rules (`CLAUDE.md`)
 
